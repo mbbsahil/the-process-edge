@@ -479,7 +479,7 @@
       <div class="case-body">
         <p>A manual audit trail made it difficult to see which findings were ready for closure and which depended on another action. I rebuilt the tracker around each finding’s owner, dependency, target date, status and closure evidence.</p>
         <p>That structure made it possible to work through the backlog in the right order and review the evidence for each closure. All 74 findings were closed, and zero were reopened.</p>
-        <a class="case-link" href="#resources">Get the free Vendor Audit Closure Tracker →</a>
+        <a class="case-link" href="vendor-audit-tracker.html">Open the free Vendor Audit Closure Tracker →</a>
       </div>
     </details>
     <details class="case-card case-detail" id="case-workflow-automation">
@@ -633,8 +633,8 @@ function calcROI(){
     <div class="res-card">
       <div class="num">02</div>
       <h4>Vendor Audit Closure Tracker</h4>
-      <p>The exact tracker structure used to close a large audit backlog.</p>
-      <button class="btn" style="margin-top:14px; cursor:pointer; background:transparent; border-color:var(--ink); font-size:0.72rem; padding:9px 16px;" onclick="downloadTemplate('audit-tracker')">Download .csv</button>
+      <p>Log findings, monitor overdue actions and record evidence and reviewer sign-off.</p>
+      <a class="btn" style="margin-top:14px; display:inline-block; background:transparent; border-color:var(--ink); font-size:0.72rem; padding:9px 16px;" href="vendor-audit-tracker.html">Open tracker →</a>
     </div>
     <div class="res-card">
       <div class="num">03</div>
@@ -685,15 +685,6 @@ function downloadTemplate(kind){
       "Longest wait time identified: ______________________\n" +
       "Step causing the most rework: ______________________\n" +
       "Recommended first fix: ______________________\n";
-  }
-
-  if(kind === 'audit-tracker'){
-    filename = 'vendor-audit-closure-tracker.csv';
-    mime = 'text/csv';
-    content = "Finding ID,Category,Description,Risk Level,Owner,Dependency,Target Closure Date,Status,Evidence Attached,Re-opened (Y/N),Closure Notes\n" +
-      "F-001,Access Control,Example: shared login credentials in use,High,,,,, Open,,,\n" +
-      "F-002,Data Retention,Example: no defined retention period,Medium,,,,, Open,,,\n" +
-      "F-003,Vendor Contract,Example: SLA not documented,Medium,,,,, Open,,,\n";
   }
 
   if(kind === 'six-sigma'){
@@ -1005,7 +996,7 @@ function sendFeedback(){
     { k:['about','who','sahil','experience','background','credential','credentials','qualification','master black belt','mbb','cv','profile'], a:'Sahil Anand has 20+ years in Process Excellence, ERP Transformation and automation. He is a <b>Lean Six Sigma Master Black Belt</b> and holds an Executive MBA in Operations & Six Sigma (IMT Ghaziabad), Certified AI Solutions Architect, ISO 9001:2015 Lead Auditor, ITIL Foundation and Project Management (IIT Delhi). He is based in New Delhi.', c:['Training programs','Services'] },
     { k:['contact','email','mail','reach','linkedin','talk','call','connect','message','whatsapp','phone','number','mobile'], a:'You can message Sahil on '+waGen+' (+91 81309 02424), '+askLink+' (masterblackbeltpe@icloud.com) or connect on <a href="https://www.linkedin.com/in/sahil-anand-41474a1a7/" target="_blank" rel="noopener">LinkedIn</a>. Sahil replies personally.', c:['Book a session'] },
     { k:['roi','calculator','tool','free tool'], a:'There is a free <a href="#tool">Process Automation ROI Calculator</a> on this page — no signup needed. It estimates hours saved, cost saved and payback period.', c:['Services'] },
-    { k:['template','templates','download','resource','resources','tracker'], a:'Free templates are in the <a href="#resources">Resources</a> section: a Process Mapping Template, a Vendor Audit Closure Tracker and a Six Sigma DMAIC Quick-Reference.', c:['Training programs'] },
+    { k:['template','templates','download','resource','resources','tracker'], a:'Free templates are in the <a href="#resources">Resources</a> section: a Process Mapping Template, an interactive <a href="vendor-audit-tracker.html">Vendor Audit Closure Tracker</a> and a Six Sigma DMAIC Quick-Reference.', c:['Training programs'] },
     { k:['thank','thanks','great','ok','okay','cool'], a:'Happy to help! Anything else you would like to know?', c:MENU },
     { k:['hi','hello','hey','namaste','good morning','good evening'], a:'Hello! What would you like to know?', c:MENU }
   ];
