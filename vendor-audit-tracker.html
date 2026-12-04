@@ -49,8 +49,8 @@ dialog::backdrop{background:#14213d79}.dialog-body{padding:19px;display:grid;gap
 <body>
 <header><div class="shell"><a class="brand" href="./">the process <span>edge</span></a><a class="back" href="./#resources">Back to resources</a></div></header>
 <main class="shell">
-  <div class="intro"><div><h1>Vendor Audit Closure Tracker</h1><p>Assign corrective actions, follow overdue findings and record the evidence and approval behind each closure.</p></div><button class="btn primary" id="add">+ Add finding</button></div>
-  <p class="note" id="storage-note">Findings are saved in this browser on this device. Download a backup to keep a separate copy or resume on another device.</p>
+  <div class="intro"><div><h1>Vendor Audit Closure Tracker</h1><p>Assign corrective actions, follow overdue findings and record the evidence and approval behind each closure.</p></div><div class="actions"><button class="btn" id="samples">Start my audit</button><button class="btn primary" id="add">+ Add finding</button></div></div>
+  <p class="note" id="storage-note"><strong>Sample dashboard.</strong> Explore eight fictional findings or start your own audit.</p>
   <p class="message" id="message" role="status"></p>
   <div class="metrics" aria-label="Filter findings by status">
     <button class="metric" data-view="all" aria-pressed="true"><strong>0</strong><span>All findings</span></button>
@@ -78,8 +78,7 @@ dialog::backdrop{background:#14213d79}.dialog-body{padding:19px;display:grid;gap
     <div class="table-wrap" tabindex="0" role="region" aria-label="Audit findings table, scroll horizontally on small screens">
       <table><thead><tr><th scope="col">Finding</th><th scope="col">Risk</th><th scope="col">Owner</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="findings"></tbody></table>
     </div>
-    <div class="register-foot"><p class="sub">CSV exports the filtered register. The backup contains all findings.</p><div class="toolbar">
-      <button class="btn small" id="samples">Load fictional examples</button>
+    <div class="register-foot"><p class="sub" id="export-note">CSV exports the filtered register.</p><div class="toolbar">
       <button class="btn small" id="csv">Export CSV</button>
       <button class="btn small" id="backup">Download backup</button>
       <button class="btn small" id="import">Restore backup</button>
@@ -117,12 +116,16 @@ const risks = ['Critical','High','Medium','Low'];
 const statuses = ['Open','In progress','Blocked','Ready for review','Verified closed','Reopened'];
 const fields = {id:48,vendor:100,observation:1000,cause:700,action:1000,risk:16,owner:100,due:10,status:24,blocker:700,evidence:300,reviewer:100,decision:12,signed:10};
 const storageKey = 'process-edge.vendor-audit.v1';
+const workingViewKey = 'process-edge.vendor-audit.working-view';
 const capacity = 1000;
 const el = id => document.getElementById(id);
 const metricButtons = [...document.querySelectorAll('.metric')];
 const form = el('entry');
 const editor = el('editor');
 let findings = [];
+let workFindings = [];
+let sampleFindings;
+let demoMode = false;
 let view = 'all';
 let editing = null;
 let storageAvailable = true;
@@ -199,12 +202,14 @@ function readStored() {
 }
 function saveRegister(next) {
   const clean = validateRegister(next);
-  if (storageAvailable) {
-    try { localStorage.setItem(storageKey,JSON.stringify(clean)); }
-    catch {
-      storageAvailable = false;
-      el('storage-note').textContent = 'Browser storage is unavailable. Changes last for this session. Download a backup before leaving.';
+  if (demoMode) {
+    sampleFindings = clean;
+  } else {
+    if (storageAvailable) {
+      try { localStorage.setItem(storageKey,JSON.stringify(clean)); }
+      catch { storageAvailable = false; }
     }
+    workFindings = clean;
   }
   findings = clean;
   render();
@@ -274,12 +279,26 @@ function render() {
   el('count').textContent = 'Showing ' + rows.length + ' of ' + findings.length;
   el('csv').disabled = rows.length === 0;
   el('backup').disabled = findings.length === 0;
-  el('samples').textContent = findings.some(finding => finding.demo) ? 'Remove fictional examples' : 'Load fictional examples';
+  el('samples').textContent = demoMode ? 'Start my audit' : 'View sample dashboard';
+  el('samples').classList.toggle('primary', demoMode);
+  el('add').classList.toggle('primary', !demoMode);
+  el('add').textContent = demoMode ? '+ Add sample finding' : '+ Add finding';
+  el('backup').hidden = demoMode;
+  el('import').hidden = demoMode;
+  el('export-note').textContent = demoMode ? 'CSV exports the filtered sample findings.' : 'CSV exports the filtered register. The backup contains all findings.';
+  const note = el('storage-note');
+  if (demoMode) {
+    note.replaceChildren(node('strong','Sample dashboard. '), 'These findings are fictional. Changes here are temporary. Select Start my audit for your own register.');
+  } else {
+    note.textContent = storageAvailable
+      ? 'Your audit. Findings are saved in this browser on this device. Download a backup to use on another device.'
+      : 'Browser storage is unavailable. Changes last for this session. Download a backup before leaving.';
+  }
   const body = el('findings');
   body.replaceChildren();
   if (!rows.length) {
     const row = node('tr');
-    const empty = node('td',findings.length ? 'No findings match these filters.' : 'Add your first finding or load fictional examples.','empty');
+    const empty = node('td',findings.length ? 'No findings match these filters.' : 'Add your first finding to populate your dashboard.','empty');
     empty.colSpan = 6;
     row.append(empty);
     body.append(row);
@@ -342,7 +361,7 @@ form.addEventListener('submit',event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
   data.reopens = editing?.reopens ?? 0;
-  data.demo = editing?.demo ?? false;
+  data.demo = demoMode || editing?.demo === true;
   if (data.status === 'Reopened' && editing?.status !== 'Reopened') {
     data.reopens += 1;
     data.decision = '';
@@ -365,27 +384,27 @@ function fiction() {
     {id:'DEMO-01',vendor:'Vendor A',observation:'The vendor could not evidence periodic user access reviews.',cause:'Review dates and ownership were undefined.',risk:'High',owner:'Access Management',due:today(-5),status:'Blocked',action:'Complete the review and retain approval evidence.',blocker:'Awaiting the authorised account list.'},
     {id:'DEMO-02',vendor:'Vendor B',observation:'The recovery procedure had not been tested.',risk:'Critical',owner:'Resilience Lead',due:today(5),status:'Ready for review',action:'Run a recovery test and record the results.',evidence:'DEMO-EV-02',reviewer:'Audit Reviewer'},
     {id:'DEMO-03',vendor:'Vendor A',observation:'The incident contact list contained outdated escalation details.',risk:'Low',owner:'Service Delivery',due:today(-2),status:'Verified closed',action:'Update and verify the escalation roster.',evidence:'DEMO-EV-03',reviewer:'Audit Reviewer',decision:'Approved',signed:today(-3)},
-    {id:'DEMO-04',vendor:'Vendor C',observation:'A sample of changes lacked documented approval.',risk:'Medium',owner:'Change Manager',due:today(2),status:'Reopened',action:'Submit approvals for the full sample.',reopens:1}
+    {id:'DEMO-04',vendor:'Vendor C',observation:'A sample of changes lacked documented approval.',risk:'Medium',owner:'Change Manager',due:today(2),status:'Reopened',action:'Submit approvals for the full sample.',reopens:1},
+    {id:'DEMO-05',vendor:'Vendor B',observation:'Closure evidence was missing for a service-level exception.',risk:'High',owner:'Vendor Management',due:today(-3),status:'In progress',action:'Attach the exception review and follow-up record.'},
+    {id:'DEMO-06',vendor:'Vendor D',observation:'The annual vendor review had missed a renewal date.',risk:'Medium',owner:'Procurement',due:today(12),status:'Open',action:'Update the contract register and assign reminder ownership.'},
+    {id:'DEMO-07',vendor:'Vendor C',observation:'Several accounts lacked a documented access owner.',risk:'High',owner:'Identity Governance',due:today(-8),status:'Verified closed',action:'Assign an owner to each account and review the approvals.',evidence:'DEMO-EV-07',reviewer:'Audit Reviewer',decision:'Approved',signed:today(-9)},
+    {id:'DEMO-08',vendor:'Vendor D',observation:'The escalation procedure referred to a retired communication channel.',risk:'Low',owner:'Operations',due:today(-10),status:'Verified closed',action:'Update the procedure and test the replacement channel.',evidence:'DEMO-EV-08',reviewer:'Audit Reviewer',decision:'Approved',signed:today(-11)}
   ].map(finding => ({...finding,demo:true}));
 }
 el('samples').addEventListener('click',() => {
-  try {
-    if (findings.some(finding => finding.demo)) {
-      saveRegister(findings.filter(finding => !finding.demo));
-      notify('Fictional examples removed.');
-      return;
+  demoMode = !demoMode;
+  if (demoMode) {
+    sampleFindings ??= validateRegister(fiction());
+    findings = sampleFindings;
+  } else {
+    findings = workFindings;
+    if (storageAvailable) {
+      try {localStorage.setItem(workingViewKey,'1');} catch { /* The working register remains available in this tab. */ }
     }
-    const taken = new Set(findings.map(finding => finding.id.toLowerCase()));
-    const demos = fiction().map(finding => {
-      let id = finding.id, suffix = 2;
-      while (taken.has(id.toLowerCase())) id = finding.id + '-' + suffix++;
-      taken.add(id.toLowerCase());
-      return {...finding,id};
-    });
-    resetFilters();
-    saveRegister([...findings,...demos]);
-    notify('Added four fictional example findings.');
-  } catch (error) {notify(error.message,true);}
+  }
+  resetFilters();
+  notify('');
+  render();
 });
 function download(name,type,text) {
   const url = URL.createObjectURL(new Blob([text],{type}));
@@ -428,15 +447,22 @@ el('backup-file').addEventListener('change',async event => {
 window.addEventListener('storage',event => {
   if (event.key !== storageKey) return;
   try {
-    findings = readStored();
+    workFindings = readStored();
+    if (demoMode) return;
+    findings = workFindings;
     if (editor.open) editor.close();
     render();
     notify('The register was updated in another tab. Reopen the finding to continue editing.');
   } catch {notify('Could not read the register update from another tab.',true);}
 });
 window.addEventListener('focus',render);
-try {findings = readStored();}
-catch {notify('Saved findings could not be read. Restore a valid backup to continue.',true);}
+try {
+  workFindings = readStored();
+  const startInWorkingView = storageAvailable && localStorage.getItem(workingViewKey) === '1';
+  demoMode = !workFindings.length && !startInWorkingView;
+  if (demoMode) sampleFindings = validateRegister(fiction());
+  findings = demoMode ? sampleFindings : workFindings;
+} catch {notify('Saved findings could not be read. Restore a valid backup to continue.',true);}
 render();
 </script>
 </body>
