@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Audit Closure Tracker | The Process Edge</title>
+<meta name="description" content="Track vendor audit findings, corrective actions, evidence and reviewer sign-off with a free interactive dashboard.">
+<link rel="canonical" href="https://theprocessedge.in/vendor-audit-tracker.html">
+<style>
+:root{color-scheme:light;--ink:#14213d;--muted:#526072;--teal:#175b52;--paper:#f6f3ec;--white:#fff;--line:#d8d5cd;--mint:#e8f3ed;--red:#912c25;--red-bg:#fbe9e3;--gold:#80501f;--gold-bg:#fbefd8;--serif:Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+a{color:var(--teal)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #227769;outline-offset:3px}[hidden]{display:none!important}
+.shell{max-width:1312px;margin:auto;padding:0 clamp(16px,4vw,52px)}
+header{border-bottom:1px solid var(--line)}header .shell{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font:700 23px var(--serif);color:var(--ink);text-decoration:none;white-space:nowrap}.brand span{color:var(--teal)}
+.back{font-size:14px;text-underline-offset:3px}
+main{padding-bottom:52px!important}.intro{padding:38px 0 22px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font:600 clamp(32px,5vw,54px)/1.05 var(--serif);max-width:780px;letter-spacing:-.03em}
+.intro p{margin-top:11px;color:var(--muted);max-width:680px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:5px;background:var(--white);color:var(--ink);font-weight:650;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--teal);color:var(--teal)}.primary{background:var(--teal);border-color:var(--teal);color:#fff}.primary:hover{background:#11463f;color:#fff}
+.btn.small{min-height:33px;padding:4px 11px;font-size:13px}.danger{color:var(--red)}.toolbar,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{background:#ecefe8;border-left:3px solid var(--teal);padding:10px 13px;color:#34493f;font-size:13px}
+.message{font-size:14px;font-weight:650;color:var(--teal);margin:10px 0}.message.error,.error{color:var(--red)}.message:empty{display:none}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:23px 0 15px}
+.metric{text-align:left;min-width:0;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink);padding:12px 14px;min-height:87px}
+.metric:hover,.metric[aria-pressed="true"]{border-color:var(--teal);background:var(--mint)}.metric[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--teal)}
+.metric strong{display:block;font:600 32px/1.05 var(--serif);margin-bottom:7px}.metric span{font-weight:650;font-size:13px}.metric[data-view="overdue"] strong{color:var(--red)}
+.insights{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;margin-bottom:22px}.panel,.register{background:var(--white);border:1px solid var(--line);border-radius:7px;min-width:0}
+.panel{padding:15px}.panel h2{font-size:14px;margin-bottom:8px}.closure-value{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;color:var(--muted);font-size:13px}
+.closure-value strong{font:600 29px var(--serif);color:var(--teal)}progress{height:10px;width:100%;accent-color:var(--teal)}
+.risk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.risk-grid button{border:1px solid var(--line);background:var(--white);border-radius:4px;color:var(--ink);padding:6px 4px;font-size:12px}
+.risk-grid button strong{display:block;font:600 21px var(--serif)}.risk-grid button:hover,.risk-grid [aria-pressed="true"]{background:var(--mint);border-color:var(--teal)}
+.register-head{padding:16px}.head-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}.head-row h2{font:600 27px var(--serif)}.count{color:var(--muted);font-size:13px}
+.controls{display:grid;grid-template-columns:minmax(155px,1fr) minmax(110px,.45fr) minmax(130px,.58fr) minmax(120px,.6fr) auto;gap:8px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;font-weight:650}input,select,textarea{width:100%;min-width:0;background:white;color:var(--ink);border:1px solid #b9c1bf;border-radius:4px;padding:7px 9px;min-height:40px}textarea{min-height:72px;resize:vertical}
+.table-wrap{overflow:auto;max-height:570px}.table-wrap:focus-visible{outline-offset:-3px}table{width:100%;border-collapse:separate;border-spacing:0;min-width:860px;text-align:left}
+th,td{padding:10px 12px;border-top:1px solid #e6e5df;vertical-align:top}th{position:sticky;top:0;z-index:1;background:#f2f5f2;font-size:12px;white-space:nowrap}td{font-size:14px}td:first-child{width:38%;overflow-wrap:anywhere}.finding{font-weight:700}.sub{display:block;color:var(--muted);font-size:12px;margin-top:3px}.tag{display:inline-block;padding:2px 7px;border-radius:4px;background:#edf0f3;font-size:12px;font-weight:650;white-space:nowrap}
+.closed{background:var(--mint);color:var(--teal)}.overdue,.critical{background:var(--red-bg);color:var(--red)}.blocked,.high,.soon{background:var(--gold-bg);color:var(--gold)}.empty{text-align:center;color:var(--muted);padding:32px 12px}
+.register-foot{padding:12px 16px;border-top:1px solid var(--line)}.register-foot .sub{margin:0 0 8px}
+dialog{color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0;width:min(760px,calc(100% - 24px));max-height:90vh;box-shadow:0 14px 55px #14213d38}
+dialog::backdrop{background:#14213d79}.dialog-body{padding:19px;display:grid;gap:14px}.dialog-body h2{font:600 28px var(--serif)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.wide{grid-column:1/-1}.dialog-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+.form-hint{font-size:13px;color:var(--muted)}.form-error{margin-top:4px;font-size:14px;font-weight:650}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.controls label:first-child{grid-column:1/-1}}
+@media(max-width:560px){.intro{padding-top:26px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.insights,.form-grid{grid-template-columns:1fr}.table-wrap{max-height:510px}.brand{font-size:20px}.back{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="shell"><a class="brand" href="./">the process <span>edge</span></a><a class="back" href="./#resources">Back to resources</a></div></header>
+<main class="shell">
+  <div class="intro"><div><h1>Vendor Audit Closure Tracker</h1><p>Assign corrective actions, follow overdue findings and record the evidence and approval behind each closure.</p></div><button class="btn primary" id="add">+ Add finding</button></div>
+  <p class="note" id="storage-note">Findings are saved in this browser on this device. Download a backup to keep a separate copy or resume on another device.</p>
+  <p class="message" id="message" role="status"></p>
+  <div class="metrics" aria-label="Filter findings by status">
+    <button class="metric" data-view="all" aria-pressed="true"><strong>0</strong><span>All findings</span></button>
+    <button class="metric" data-view="active" aria-pressed="false"><strong>0</strong><span>Open workload</span></button>
+    <button class="metric" data-view="overdue" aria-pressed="false"><strong>0</strong><span>Overdue</span></button>
+    <button class="metric" data-view="blocked" aria-pressed="false"><strong>0</strong><span>Blocked</span></button>
+    <button class="metric" data-view="review" aria-pressed="false"><strong>0</strong><span>Ready for review</span></button>
+    <button class="metric" data-view="closed" aria-pressed="false"><strong>0</strong><span>Verified closed</span></button>
+  </div>
+  <div class="insights">
+    <section class="panel"><h2>Closure progress</h2><div class="closure-value"><strong id="rate">0%</strong><span id="progress-text">0 of 0 verified closed</span></div><progress id="progress" value="0" max="1" aria-label="Share of findings verified closed"></progress></section>
+    <section class="panel"><h2>Open workload by risk</h2><div class="risk-grid" id="risk-grid" aria-label="Filter open findings by risk"></div></section>
+  </div>
+  <section class="register" aria-labelledby="register-title">
+    <div class="register-head">
+      <div class="head-row"><h2 id="register-title">Findings register</h2><span class="count" id="count" aria-live="polite"></span></div>
+      <div class="controls">
+        <label>Search<input id="search" type="search" placeholder="ID, finding, vendor or owner"></label>
+        <label>Risk<select id="risk-filter"><option value="">All risks</option></select></label>
+        <label>Status<select id="status-filter"><option value="">All statuses</option></select></label>
+        <label>Vendor<select id="vendor-filter"><option value="">All vendors</option></select></label>
+        <button type="button" class="btn" id="clear">Clear filters</button>
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Audit findings table, scroll horizontally on small screens">
+      <table><thead><tr><th scope="col">Finding</th><th scope="col">Risk</th><th scope="col">Owner</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="findings"></tbody></table>
+    </div>
+    <div class="register-foot"><p class="sub">CSV exports the filtered register. The backup contains all findings.</p><div class="toolbar">
+      <button class="btn small" id="samples">Load fictional examples</button>
+      <button class="btn small" id="csv">Export CSV</button>
+      <button class="btn small" id="backup">Download backup</button>
+      <button class="btn small" id="import">Restore backup</button>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    </div></div>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form class="dialog-body" id="entry">
+    <h2 id="editor-title">Add finding</h2>
+    <div class="form-grid">
+      <label>Finding ID <input name="id" maxlength="48" required placeholder="AUD-001"></label>
+      <label>Vendor or reference <input name="vendor" maxlength="100" required></label>
+      <label class="wide">Observation <textarea name="observation" maxlength="1000" required></textarea></label>
+      <label class="wide">Root cause <textarea name="cause" maxlength="700"></textarea></label>
+      <label class="wide">Corrective action <textarea name="action" maxlength="1000"></textarea></label>
+      <label>Risk <select id="edit-risk" name="risk" required></select></label>
+      <label>Action owner <input name="owner" maxlength="100"></label>
+      <label>Target date <input name="due" type="date"></label>
+      <label>Status <select id="edit-status" name="status" required></select></label>
+      <label class="wide">Dependency or blocker <textarea name="blocker" maxlength="700"></textarea></label>
+      <label>Evidence reference <input name="evidence" maxlength="300" placeholder="Evidence ID or document reference"></label>
+      <label>Reviewer <input name="reviewer" maxlength="100"></label>
+      <label>Review decision <select name="decision"><option value="">Pending</option><option>Approved</option><option>Returned</option></select></label>
+      <label>Sign-off date <input name="signed" type="date"></label>
+    </div>
+    <p class="form-hint" id="closure-help">Verified closure requires an action, owner, evidence reference, named reviewer, approval and a sign-off date. Use Reopened to record a finding that needs further work.</p>
+    <p class="form-error error" id="form-error" role="alert" hidden></p>
+    <div class="dialog-foot"><button class="btn danger" id="remove" type="button" hidden>Delete finding</button><div class="actions"><button class="btn" id="cancel" type="button">Cancel</button><button class="btn primary" type="submit">Save finding</button></div></div>
+  </form>
+</dialog>
+<script>
+'use strict';
+const risks = ['Critical','High','Medium','Low'];
+const statuses = ['Open','In progress','Blocked','Ready for review','Verified closed','Reopened'];
+const fields = {id:48,vendor:100,observation:1000,cause:700,action:1000,risk:16,owner:100,due:10,status:24,blocker:700,evidence:300,reviewer:100,decision:12,signed:10};
+const storageKey = 'process-edge.vendor-audit.v1';
+const capacity = 1000;
+const el = id => document.getElementById(id);
+const metricButtons = [...document.querySelectorAll('.metric')];
+const form = el('entry');
+const editor = el('editor');
+let findings = [];
+let view = 'all';
+let editing = null;
+let storageAvailable = true;
+const today = (offset = 0) => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+};
+const labelDate = value => value ? new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(value + 'T00:00:00')) : '—';
+const isDate = value => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0,10) === value;
+};
+const isOpen = finding => finding.status !== 'Verified closed';
+const isOverdue = finding => isOpen(finding) && !!finding.due && finding.due < today();
+const views = {
+  all: () => true,
+  active: isOpen,
+  overdue: isOverdue,
+  blocked: finding => finding.status === 'Blocked',
+  review: finding => finding.status === 'Ready for review',
+  closed: finding => !isOpen(finding)
+};
+const node = (tag,text,className) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+};
+function notify(text, error = false) {
+  el('message').textContent = text;
+  el('message').classList.toggle('error',error);
+}
+function normalized(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Each finding in the backup must be a record.');
+  const entry = {};
+  for (const [key,limit] of Object.entries(fields)) {
+    const value = raw[key] ?? '';
+    if (typeof value !== 'string' || value.length > limit) throw new Error('A finding has an invalid ' + key + ' field.');
+    entry[key] = value.trim();
+  }
+  entry.reopens = raw.reopens ?? 0;
+  entry.demo = raw.demo === true;
+  if (!Number.isSafeInteger(entry.reopens) || entry.reopens < 0) throw new Error('A finding has an invalid reopen count.');
+  if (!entry.id || !entry.vendor || !entry.observation || !risks.includes(entry.risk) || !statuses.includes(entry.status)) {
+    throw new Error('Enter a finding ID, vendor, observation, risk and status.');
+  }
+  if ((entry.due && !isDate(entry.due)) || (entry.signed && !isDate(entry.signed))) throw new Error('Enter valid dates.');
+  if (!['','Approved','Returned'].includes(entry.decision)) throw new Error('Select a valid review decision.');
+  if (entry.status === 'Blocked' && !entry.blocker) throw new Error('Describe the dependency or blocker before saving this status.');
+  if (!isOpen(entry) && (!entry.action || !entry.owner || !entry.evidence || !entry.reviewer ||
+      entry.decision !== 'Approved' || !entry.signed || entry.signed > today())) {
+    throw new Error('Verified closure requires a corrective action, owner, evidence, reviewer, Approved decision and sign-off dated today or earlier.');
+  }
+  return entry;
+}
+function validateRegister(raw) {
+  if (!Array.isArray(raw) || raw.length > capacity) throw new Error('The register can contain up to ' + capacity + ' findings.');
+  const items = raw.map(normalized);
+  if (new Set(items.map(item => item.id.toLowerCase())).size !== items.length) throw new Error('Finding IDs must be unique.');
+  return items;
+}
+function readStored() {
+  let raw;
+  try { raw = localStorage.getItem(storageKey); }
+  catch { storageAvailable = false; }
+  if (!storageAvailable) {
+    el('storage-note').textContent = 'Browser storage is unavailable. Changes last for this session. Download a backup before leaving.';
+    return [];
+  }
+  if (!raw) return [];
+  return validateRegister(JSON.parse(raw));
+}
+function saveRegister(next) {
+  const clean = validateRegister(next);
+  if (storageAvailable) {
+    try { localStorage.setItem(storageKey,JSON.stringify(clean)); }
+    catch {
+      storageAvailable = false;
+      el('storage-note').textContent = 'Browser storage is unavailable. Changes last for this session. Download a backup before leaving.';
+    }
+  }
+  findings = clean;
+  render();
+}
+function addOptions(select, names) {
+  for (const name of names) select.add(new Option(name,name));
+}
+addOptions(el('risk-filter'),risks);
+addOptions(el('status-filter'),statuses);
+addOptions(el('edit-risk'),risks);
+addOptions(el('edit-status'),statuses);
+const riskButtons = new Map();
+for (const risk of risks) {
+  const button = node('button');
+  button.type = 'button';
+  button.append(node('strong','0'),node('span',risk));
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',() => {
+    resetFilters();
+    view = 'active';
+    el('risk-filter').value = risk;
+    render();
+  });
+  el('risk-grid').append(button);
+  riskButtons.set(risk,button);
+}
+function resetFilters() {
+  view = 'all';
+  for (const id of ['search','risk-filter','status-filter','vendor-filter']) el(id).value = '';
+}
+function visibleFindings() {
+  const query = el('search').value.trim().toLowerCase();
+  const risk = el('risk-filter').value;
+  const status = el('status-filter').value;
+  const vendor = el('vendor-filter').value;
+  return findings.filter(finding => views[view](finding)
+    && (!risk || finding.risk === risk)
+    && (!status || finding.status === status)
+    && (!vendor || finding.vendor === vendor)
+    && (!query || [finding.id,finding.vendor,finding.owner,finding.observation].some(value => value.toLowerCase().includes(query))))
+    .sort((a,b) => Number(isOverdue(b)) - Number(isOverdue(a))
+      || risks.indexOf(a.risk) - risks.indexOf(b.risk)
+      || (a.due || '9999').localeCompare(b.due || '9999') || a.id.localeCompare(b.id));
+}
+function render() {
+  const vendorSelect = el('vendor-filter');
+  const selectedVendor = vendorSelect.value;
+  const vendors = [...new Set(findings.map(finding => finding.vendor))].sort((a,b) => a.localeCompare(b));
+  vendorSelect.replaceChildren(new Option('All vendors',''));
+  addOptions(vendorSelect,vendors);
+  vendorSelect.value = vendors.includes(selectedVendor) ? selectedVendor : '';
+  for (const button of metricButtons) {
+    const key = button.dataset.view;
+    button.firstElementChild.textContent = findings.filter(views[key]).length;
+    button.setAttribute('aria-pressed',String(view === key));
+  }
+  for (const [risk,button] of riskButtons) {
+    button.firstElementChild.textContent = findings.filter(finding => finding.risk === risk && isOpen(finding)).length;
+    button.setAttribute('aria-pressed',String(view === 'active' && el('risk-filter').value === risk));
+  }
+  const closed = findings.filter(views.closed).length;
+  el('rate').textContent = (findings.length ? Math.round(closed/findings.length*100) : 0) + '%';
+  el('progress-text').textContent = closed + ' of ' + findings.length + ' verified closed';
+  el('progress').max = findings.length || 1;
+  el('progress').value = closed;
+  const rows = visibleFindings();
+  el('count').textContent = 'Showing ' + rows.length + ' of ' + findings.length;
+  el('csv').disabled = rows.length === 0;
+  el('backup').disabled = findings.length === 0;
+  el('samples').textContent = findings.some(finding => finding.demo) ? 'Remove fictional examples' : 'Load fictional examples';
+  const body = el('findings');
+  body.replaceChildren();
+  if (!rows.length) {
+    const row = node('tr');
+    const empty = node('td',findings.length ? 'No findings match these filters.' : 'Add your first finding or load fictional examples.','empty');
+    empty.colSpan = 6;
+    row.append(empty);
+    body.append(row);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (const finding of rows) {
+    const row = node('tr');
+    const summary = node('td');
+    summary.append(node('span',finding.observation,'finding'),node('span',finding.id + ' · ' + finding.vendor + (finding.demo ? ' · Fictional example' : ''),'sub'));
+    const risk = node('td');
+    risk.append(node('span',finding.risk,'tag ' + finding.risk.toLowerCase()));
+    const owner = node('td',finding.owner || 'Unassigned');
+    const due = node('td',labelDate(finding.due));
+    if (isOverdue(finding)) due.append(node('span','Overdue','sub tag overdue'));
+    else if (finding.due && isOpen(finding) && finding.due <= today(7)) due.append(node('span',finding.due === today() ? 'Due today' : 'Due within 7 days','sub tag soon'));
+    const status = node('td');
+    const tone = !isOpen(finding) ? 'closed' : finding.status === 'Blocked' ? 'blocked' : '';
+    status.append(node('span',finding.status,'tag ' + tone));
+    if (finding.reopens) status.append(node('span','Reopened ' + finding.reopens + (finding.reopens === 1 ? ' time' : ' times'),'sub'));
+    const action = node('td');
+    const edit = node('button','View / edit','btn small');
+    edit.type = 'button';
+    edit.setAttribute('aria-label','View or edit ' + finding.id);
+    edit.addEventListener('click',() => openEditor(finding));
+    action.append(edit);
+    row.append(summary,risk,owner,due,status,action);
+    fragment.append(row);
+  }
+  body.append(fragment);
+}
+for (const button of metricButtons) button.addEventListener('click',() => {resetFilters();view = button.dataset.view;render();});
+for (const id of ['risk-filter','status-filter','vendor-filter']) el(id).addEventListener('change',() => {
+  if (id === 'status-filter') view = 'all';
+  render();
+});
+el('search').addEventListener('input',render);
+el('clear').addEventListener('click',() => {resetFilters();render();});
+function openEditor(finding = null) {
+  form.reset();
+  el('form-error').hidden = true;
+  editing = finding;
+  el('editor-title').textContent = finding ? 'Edit ' + finding.id : 'Add finding';
+  el('remove').hidden = !finding;
+  for (const key of Object.keys(fields)) form.elements.namedItem(key).value = finding?.[key] ?? '';
+  if (!finding) {form.elements.risk.value = 'Medium';form.elements.status.value = 'Open';}
+  editor.showModal();
+  form.elements.id.focus();
+}
+el('add').addEventListener('click',() => openEditor());
+el('cancel').addEventListener('click',() => editor.close());
+el('remove').addEventListener('click',() => {
+  if (!editing || !window.confirm('Delete finding ' + editing.id + '? This removes it from this browser.')) return;
+  const id = editing.id;
+  saveRegister(findings.filter(finding => finding.id !== id));
+  editor.close();
+  notify('Finding ' + id + ' deleted.');
+});
+form.addEventListener('submit',event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  data.reopens = editing?.reopens ?? 0;
+  data.demo = editing?.demo ?? false;
+  if (data.status === 'Reopened' && editing?.status !== 'Reopened') {
+    data.reopens += 1;
+    data.decision = '';
+    data.signed = '';
+  }
+  const next = editing ? findings.map(finding => finding.id === editing.id ? data : finding) : [...findings,data];
+  try {
+    resetFilters();
+    saveRegister(next);
+    editor.close();
+    notify('Finding ' + data.id.trim() + ' saved.' + (storageAvailable ? '' : ' Download a backup before leaving.'));
+  } catch (error) {
+    el('form-error').textContent = error.message;
+    el('form-error').hidden = false;
+    el('form-error').scrollIntoView({block:'nearest'});
+  }
+});
+function fiction() {
+  return [
+    {id:'DEMO-01',vendor:'Vendor A',observation:'The vendor could not evidence periodic user access reviews.',cause:'Review dates and ownership were undefined.',risk:'High',owner:'Access Management',due:today(-5),status:'Blocked',action:'Complete the review and retain approval evidence.',blocker:'Awaiting the authorised account list.'},
+    {id:'DEMO-02',vendor:'Vendor B',observation:'The recovery procedure had not been tested.',risk:'Critical',owner:'Resilience Lead',due:today(5),status:'Ready for review',action:'Run a recovery test and record the results.',evidence:'DEMO-EV-02',reviewer:'Audit Reviewer'},
+    {id:'DEMO-03',vendor:'Vendor A',observation:'The incident contact list contained outdated escalation details.',risk:'Low',owner:'Service Delivery',due:today(-2),status:'Verified closed',action:'Update and verify the escalation roster.',evidence:'DEMO-EV-03',reviewer:'Audit Reviewer',decision:'Approved',signed:today(-3)},
+    {id:'DEMO-04',vendor:'Vendor C',observation:'A sample of changes lacked documented approval.',risk:'Medium',owner:'Change Manager',due:today(2),status:'Reopened',action:'Submit approvals for the full sample.',reopens:1}
+  ].map(finding => ({...finding,demo:true}));
+}
+el('samples').addEventListener('click',() => {
+  try {
+    if (findings.some(finding => finding.demo)) {
+      saveRegister(findings.filter(finding => !finding.demo));
+      notify('Fictional examples removed.');
+      return;
+    }
+    const taken = new Set(findings.map(finding => finding.id.toLowerCase()));
+    const demos = fiction().map(finding => {
+      let id = finding.id, suffix = 2;
+      while (taken.has(id.toLowerCase())) id = finding.id + '-' + suffix++;
+      taken.add(id.toLowerCase());
+      return {...finding,id};
+    });
+    resetFilters();
+    saveRegister([...findings,...demos]);
+    notify('Added four fictional example findings.');
+  } catch (error) {notify(error.message,true);}
+});
+function download(name,type,text) {
+  const url = URL.createObjectURL(new Blob([text],{type}));
+  const link = node('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+const csvQuote = input => {
+  let value = String(input);
+  if (/^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(value)) value = "'" + value;
+  return '"' + value.replace(/"/g,'""') + '"';
+};
+el('csv').addEventListener('click',() => {
+  const columns = ['Finding ID','Vendor','Observation','Root cause','Corrective action','Risk','Owner','Target date','Status','Blocker','Evidence reference','Reviewer','Review decision','Sign-off date','Times reopened','Fictional example'];
+  const lines = visibleFindings().map(finding => [...Object.keys(fields).map(key => finding[key]),finding.reopens,finding.demo ? 'Yes' : 'No']);
+  download('vendor-audit-findings.csv','text/csv;charset=utf-8','\ufeff' + [columns,...lines].map(line => line.map(csvQuote).join(',')).join('\r\n'));
+});
+el('backup').addEventListener('click',() => download('vendor-audit-backup.json','application/json',JSON.stringify({version:1,findings},null,2)));
+el('import').addEventListener('click',() => el('backup-file').click());
+el('backup-file').addEventListener('change',async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 10 * 1024 * 1024) throw new Error('Choose a backup file under 10 MB.');
+    const data = JSON.parse(await file.text());
+    if (data?.version !== 1) throw new Error('Choose a backup downloaded from this tracker.');
+    const next = validateRegister(data.findings);
+    if (findings.length && !window.confirm('Replace the current ' + findings.length + ' findings with ' + next.length + ' findings from this backup?')) return;
+    resetFilters();
+    saveRegister(next);
+    notify('Restored ' + next.length + ' findings.');
+  } catch (error) {notify('Could not restore the backup. ' + error.message,true);}
+  finally {input.value = '';}
+});
+window.addEventListener('storage',event => {
+  if (event.key !== storageKey) return;
+  try {
+    findings = readStored();
+    if (editor.open) editor.close();
+    render();
+    notify('The register was updated in another tab. Reopen the finding to continue editing.');
+  } catch {notify('Could not read the register update from another tab.',true);}
+});
+window.addEventListener('focus',render);
+try {findings = readStored();}
+catch {notify('Saved findings could not be read. Restore a valid backup to continue.',true);}
+render();
+</script>
+</body>
+</html>
