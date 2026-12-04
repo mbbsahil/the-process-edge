@@ -121,6 +121,18 @@
   .case-desc{ font-size:0.92rem; color:var(--muted); margin-bottom:16px; }
   .case-metric{ font-family:'IBM Plex Mono', monospace; font-size:0.85rem; color:var(--teal); border-top:1px dashed var(--line); padding-top:12px; }
 
+  .case-detail{ scroll-margin-top:24px; }
+  .case-summary{ cursor:pointer; list-style:none; }
+  .case-summary::-webkit-details-marker{ display:none; }
+  .case-summary:focus-visible{ outline:2px solid var(--teal); outline-offset:6px; }
+  .case-summary > span{ display:block; }
+  .case-toggle{ margin-top:14px; color:var(--teal); font-size:0.85rem; font-weight:600; text-decoration:underline; }
+  .case-collapse, .case-detail[open] .case-expand{ display:none; }
+  .case-detail[open] .case-collapse{ display:inline; }
+  .case-body{ margin-top:16px; color:var(--muted); font-size:0.92rem; }
+  .case-body p + p{ margin-top:10px; }
+  .case-body .case-link{ text-decoration:underline; }
+
   /* TOOL */
   .tool-box{
     background:var(--ink); color:var(--paper); padding:48px; border-radius:2px;
@@ -456,30 +468,59 @@
     <div class="sec-note">Real engagements, generalized — client names withheld, outcomes are mine to show.</div>
   </div>
   <div class="case-grid">
-    <div class="case-card">
-      <div class="case-tag">Vendor Audit</div>
-      <div class="case-title">Closing a 74-point audit backlog</div>
-      <div class="case-desc">A pan-India professional services firm had a stalled vendor audit remediation. Rebuilt the closure tracker and dependency chain end to end.</div>
-      <div class="case-metric">→ Full closure, zero re-open findings</div>
-    </div>
-    <div class="case-card">
-      <div class="case-tag">Workflow Automation</div>
-      <div class="case-title">Killing a recurring monthly exceptions cycle</div>
-      <div class="case-desc">A finance ops team spent days each month chasing PM exceptions manually. Built a scripted escalation suite that runs itself.</div>
-      <div class="case-metric">→ Manual effort cut from days to minutes</div>
-    </div>
-    <div class="case-card">
-      <div class="case-tag">Data Integrity</div>
-      <div class="case-title">De-duplicating a national client database</div>
-      <div class="case-desc">Thousands of client records across cities, riddled with duplicates. Designed a flagging + naming SOP adopted firm-wide.</div>
-      <div class="case-metric">→ Clean, sync'd, single source of truth</div>
-    </div>
-    <div class="case-card">
-      <div class="case-tag">Platform Governance</div>
-      <div class="case-title">Governing a firm-wide operating platform</div>
-      <div class="case-desc">A core ops platform had no change control. Introduced CR governance, invoice automation, and ticket workflows.</div>
-      <div class="case-metric">→ Predictable releases, fewer fire drills</div>
-    </div>
+    <details class="case-card case-detail" id="case-vendor-audit">
+      <summary class="case-summary">
+        <span class="case-tag">Vendor Audit</span>
+        <span class="case-title">Closing a 74-point audit backlog</span>
+        <span class="case-desc">A pan-India professional services firm had a stalled vendor audit remediation. Rebuilt the closure tracker and dependency chain end to end.</span>
+        <span class="case-metric">→ Full closure, zero re-open findings</span>
+        <span class="case-toggle"><span class="case-expand">Read case study +</span><span class="case-collapse">Hide details −</span></span>
+      </summary>
+      <div class="case-body">
+        <p>A manual audit trail made it difficult to see which findings were ready for closure and which depended on another action. I rebuilt the tracker around each finding’s owner, dependency, target date, status and closure evidence.</p>
+        <p>That structure made it possible to work through the backlog in the right order and review the evidence for each closure. All 74 findings were closed, and zero were reopened.</p>
+        <a class="case-link" href="#resources">Get the free Vendor Audit Closure Tracker →</a>
+      </div>
+    </details>
+    <details class="case-card case-detail" id="case-workflow-automation">
+      <summary class="case-summary">
+        <span class="case-tag">Workflow Automation</span>
+        <span class="case-title">Killing a recurring monthly exceptions cycle</span>
+        <span class="case-desc">A finance ops team spent days each month chasing PM exceptions manually. Built a scripted escalation suite that runs itself.</span>
+        <span class="case-metric">→ Manual effort cut from days to minutes</span>
+        <span class="case-toggle"><span class="case-expand">Read case study +</span><span class="case-collapse">Hide details −</span></span>
+      </summary>
+      <div class="case-body">
+        <p>The finance operations team spent days each month following up on project-management exceptions. I built a scripted escalation workflow for recurring issues such as overdue projects and missing invoices.</p>
+        <p>The scripts took over the routine follow-up so the team could spend its time resolving exceptions. Manual effort fell from days to minutes per cycle.</p>
+      </div>
+    </details>
+    <details class="case-card case-detail" id="case-data-integrity">
+      <summary class="case-summary">
+        <span class="case-tag">Data Integrity</span>
+        <span class="case-title">De-duplicating a national client database</span>
+        <span class="case-desc">Thousands of client records across cities, riddled with duplicates. Designed a flagging + naming SOP adopted firm-wide.</span>
+        <span class="case-metric">→ Clean, sync'd, single source of truth</span>
+        <span class="case-toggle"><span class="case-expand">Read case study +</span><span class="case-collapse">Hide details −</span></span>
+      </summary>
+      <div class="case-body">
+        <p>Thousands of client records held across cities included duplicates and inconsistent names. I designed rules to flag possible duplicates and wrote a standard naming procedure for teams to follow.</p>
+        <p>The firm adopted the procedure across locations, giving teams a single client list to work from and a consistent way to maintain it.</p>
+      </div>
+    </details>
+    <details class="case-card case-detail" id="case-platform-governance">
+      <summary class="case-summary">
+        <span class="case-tag">Platform Governance</span>
+        <span class="case-title">Governing a firm-wide operating platform</span>
+        <span class="case-desc">A core ops platform had no change control. Introduced CR governance, invoice automation, and ticket workflows.</span>
+        <span class="case-metric">→ Predictable releases, fewer fire drills</span>
+        <span class="case-toggle"><span class="case-expand">Read case study +</span><span class="case-collapse">Hide details −</span></span>
+      </summary>
+      <div class="case-body">
+        <p>A core operating platform had no formal change control. I introduced a change-request process alongside workflows for support tickets and invoice automation.</p>
+        <p>Teams could track platform changes and operational issues through defined workflows. Releases became more predictable, and fewer issues needed urgent intervention.</p>
+      </div>
+    </details>
     <a class="case-card" href="dpdp-case-study.html" style="display:block;">
       <div class="case-tag">DPDP Compliance · Interactive walkthrough</div>
       <div class="case-title">DPDP in practice: one customer's data, start to finish</div>
@@ -494,6 +535,17 @@
     </a>
   </div>
 </section>
+
+<script>
+  (function(){
+    function openLinkedCase(){
+      var target = document.getElementById(window.location.hash.slice(1));
+      if (target && target.matches('#work details.case-detail')) target.open = true;
+    }
+    openLinkedCase();
+    window.addEventListener('hashchange', openLinkedCase);
+  })();
+</script>
 
 <section id="tool">
   <div class="sec-head">
